@@ -40,8 +40,15 @@ export default async function handler(req, res) {
     const data = await response.json();
 
     if (!response.ok) {
+      console.error(
+        "OpenAI Error:",
+        response.status,
+        data.error?.code || "unknown"
+      );
+
       return res.status(response.status).json({
-        error: "AI service error"
+        error: "AI service error",
+        code: data.error?.code || "unknown"
       });
     }
 
@@ -54,6 +61,8 @@ export default async function handler(req, res) {
     return res.status(200).json({ answer });
 
   } catch (error) {
+    console.error("Server Error:", error.message);
+
     return res.status(500).json({
       error: "Server error"
     });
