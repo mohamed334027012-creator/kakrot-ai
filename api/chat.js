@@ -1,30 +1,48 @@
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
-    return res.status(405).json({ error: "Method not allowed" });
+    return res.status(405).json({
+      error: "Method not allowed"
+    });
   }
 
   const apiKey = process.env.OPENAI_API_KEY;
+  const message = req.body?.message;
 
   if (!apiKey) {
-    return res.status(500).json({ error: "API key is not configured" });
+    return res.status(500).json({
+      error: "API key is not configured"
+    });
+  }
+
+  if (!message || typeof message !== "string") {
+    return res.status(400).json({
+      error: "Please enter a valid message"
+    });
   }
 
   try {
-    const response = await fetch("https://api.openai.com/v1/responses", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${apiKey}`
-      },
-      body: JSON.stringify({
-        model: "gpt-4.1-mini",
-        input: req.body.message
-      })
-    });
+    const response = await fetch(
+      "https://api.openai.com/v1/responses",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model: "gpt-4.1-mini",
+          input: message
+        })
+      }
+    );
 
     const data = await response.json();
+
     if (!response.ok) {
-      return res.status(response.status).json({ error: "AI service error" });
+      return res.status(response.status).json({
+        error: "AI service error"
+      });
     }
 
     const answer = (data.output || [])
@@ -34,7 +52,10 @@ export default async function handler(req, res) {
       .join("\n");
 
     return res.status(200).json({ answer });
+
   } catch (error) {
-    return res.status(500).json({ error: "Server error" });
+    return res.status(500).json({
+      error: "Server error"
+    });
   }
 }
